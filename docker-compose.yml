@@ -1,0 +1,41 @@
+services:
+  litkeeper:
+    image: ghcr.io/redwoodstory/litkeeper:latest
+    restart: unless-stopped
+
+    # Run as non-root user
+    # user: "1000:1000"
+
+    ports:
+      - "5000:5000"
+      
+    volumes:
+      # Set /data mount to persist database and secret key
+      - ./data:/litkeeper/app/data
+      
+      # Set /stories mount for all story-related files (epubs, html, covers)
+      - ./stories:/litkeeper/app/stories
+      
+    environment:
+      # Set to false to hide library UI (download-only mode)
+      - ENABLE_LIBRARY=true
+
+      # API token for headless/programmatic access (iOS app, scripts, automation)
+      # Generate with: python -c "import secrets; print(secrets.token_hex(32))"
+      #- LITKEEPER_API_TOKEN=
+
+      # Configure notification services based on Apprise: https://github.com/caronc/apprise#supported-notifications
+      #- NOTIFICATION_URLS=
+
+      # Copy EPUBs to an external directory for integration with other apps (e.g., Calibre-Web)
+      #- EXTERNAL_EPUB_PATH=/path/to/calibre-web/auto-import
+
+      # Passkey (WebAuthn) authentication — auto-detected from request if not set.
+      # Only needed if the app is behind a reverse proxy that masks the real hostname.
+      # WEBAUTHN_RP_ID must be the bare hostname only (no port, no scheme).
+      #- WEBAUTHN_RP_ID=myapp.example.com
+      #- WEBAUTHN_ORIGIN=https://myapp.example.com
+
+      # Emergency passkey reset code — set this to enable POST /auth/webauthn/reset.
+      # Useful if you lose access to all registered passkeys.
+      #- WEBAUTHN_RESET_CODE=
